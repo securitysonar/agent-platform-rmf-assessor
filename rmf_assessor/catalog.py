@@ -3,7 +3,7 @@
 Each control is one of the fifteen questions in the Security Sonar brief
 "Fifteen Questions to Ask Before AWS Bedrock AgentCore Goes to Production",
 written so the same control IDs apply to any agent platform. Platform providers
-(AgentCore today) map their findings onto these IDs.
+(AWS Bedrock AgentCore and Microsoft Foundry today) map their findings onto these IDs.
 
 Control IDs use the prefix SSC (Security Sonar Control): SSC-01 to SSC-15.
 

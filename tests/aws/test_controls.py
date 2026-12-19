@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentcore_assessor.assessor import (
+from rmf_assessor.catalog import CATALOG_VERSION, CONTROLS, CONTROLS_BY_ID
+from rmf_assessor.providers.aws.assessor import (
     FINDING_CONTROLS,
     SCHEMA_VERSION,
     _doc_allows,
     assess_account,
 )
-from agentcore_assessor.catalog import CATALOG_VERSION, CONTROLS, CONTROLS_BY_ID
-from agentcore_assessor.cli import DemoAwsClients, _FakeEc2
+from rmf_assessor.providers.aws.cli import DemoAwsClients, _FakeEc2
 
 
 def _findings(res: dict[str, Any]) -> dict[str, dict[str, Any]]:

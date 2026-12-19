@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from agentcore_assessor.assessor import assess_account
-from agentcore_assessor.cli import DemoAwsClients, main
+from rmf_assessor.providers.aws.assessor import assess_account
+from rmf_assessor.providers.aws.cli import DemoAwsClients, main
 
 
 def test_hardened_demo_passes_all_six_domains_and_rmf_functions() -> None:
@@ -65,7 +65,7 @@ def test_cli_demo_and_html_report(tmp_path: Path, capsys: object) -> None:
 
 
 def test_scope_matches_names_with_hyphens_or_underscores() -> None:
-    from agentcore_assessor.assessor import in_scope
+    from rmf_assessor.providers.aws.assessor import in_scope
 
     assert in_scope("anything", None)
     assert in_scope("claims_agent", "claims-agent")
@@ -99,7 +99,7 @@ def test_cli_scope_shows_in_html(tmp_path: Path, capsys: object) -> None:
 
 
 def test_token_config_names_are_not_secrets_but_secret_values_are() -> None:
-    from agentcore_assessor.assessor import _assess_identity_and_credentials
+    from rmf_assessor.providers.aws.assessor import _assess_identity_and_credentials
 
     class Iam:
         def list_entities_for_policy(self, **_: object) -> dict:

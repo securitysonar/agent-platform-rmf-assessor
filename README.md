@@ -1,29 +1,57 @@
-# Security Sonar · AWS Bedrock AgentCore NIST AI RMF 1.0 Assessor
+# Security Sonar · Agent Platform NIST AI RMF 1.0 Assessor
 
-A strictly **read-only** `boto3` assessor for **Amazon Bedrock AgentCore** that emits findings
-in Security Sonar's **NIST AI RMF 1.0** (`GOVERN`, `MAP`, `MEASURE`, `MANAGE`) JSON schema.
+A strictly **read-only** assessor for AI agent platforms. Each platform provider reads live
+configuration and emits findings mapped to the fifteen **Security Sonar Agent Platform
+Controls** (`SSC-01` to `SSC-15`) and the **NIST AI RMF 1.0** functions (`GOVERN`, `MAP`,
+`MEASURE`, `MANAGE`). The control catalog is shared, so results compare across platforms.
 
-## Quickstart
+| Provider | Platform | Command | Read-only role |
+|---|---|---|---|
+| `aws` | Amazon Bedrock AgentCore | `rmf-assess aws` | [`iam/aws/`](iam/aws/security-sonar-agentcore-readonly-policy.json) |
+| `azure` | Microsoft Foundry (Foundry Agent Service) | `rmf-assess azure` | [`iam/azure/`](iam/azure/security-sonar-foundry-readonly-role.json) |
+
+GCP (Vertex AI Agent Engine) and OCI are planned. This repository was named
+`agentcore-rmf-assessor` until 2026-12-19; old links redirect here, and the `agentcore-assess`
+command still runs the AWS provider.
+
+The assessor only reads configuration. Live tests that prove a control works (kill-switch
+rehearsals, network probes, prompt-attack runs) are a separate step, kept out of this repository
+so its read-only promise holds.
+
+## Layout
+
+```
+rmf_assessor/
+  catalog.py          shared control catalog (SSC-01..15, versioned)
+  rmf.py, review.py   shared NIST AI RMF roll-ups and reviewer results
+  cli.py              rmf-assess dispatcher
+  providers/aws/      AgentCore provider (boto3) and offline demo
+  providers/azure/    Microsoft Foundry provider (az CLI / ARM REST)
+iam/<provider>/       least-privilege read-only role per platform
+tests/<provider>/
+```
+
+## AWS Bedrock AgentCore (`rmf-assess aws`)
 
 ```bash
-cd ~/code/agentcore-rmf-assessor
+cd ~/code/agent-platform-rmf-assessor
 uv sync --extra dev
 
 # Offline demo (shows realistic misconfigurations + writes HTML executive scorecard)
-uv run agentcore-assess --demo gaps --html-report /tmp/agentcore-scorecard.html
+uv run rmf-assess aws --demo gaps --html-report /tmp/agentcore-scorecard.html
 
 # Offline demo (hardened reference baseline)
-uv run agentcore-assess --demo hardened
+uv run rmf-assess aws --demo hardened
 
 # Live read-only assessment against a client AWS account
-uv run agentcore-assess --region us-east-1 --profile client-readonly \
+uv run rmf-assess aws --region us-east-1 --profile client-readonly \
   --html-report client-agentcore-rmf.html
 ```
 
 ### One workload in a shared account (`--scope`)
 
 ```bash
-uv run agentcore-assess --region us-east-2 --profile client-readonly \
+uv run rmf-assess aws --region us-east-2 --profile client-readonly \
   --scope claims-agent --html-report claims-agent-rmf.html
 ```
 
@@ -33,15 +61,15 @@ another workload's guardrail can't pass a control for this one. CloudTrail and I
 broad managed policies are still checked account-wide. The output gains a `scope` block listing
 what was assessed; without `--scope` it is unchanged.
 
-## Client Onboarding (Least-Privilege Read-Only IAM)
+### Client onboarding (least-privilege read-only IAM)
 
-Attach [`iam/security-sonar-agentcore-readonly-policy.json`](iam/security-sonar-agentcore-readonly-policy.json)
+Attach [`iam/aws/security-sonar-agentcore-readonly-policy.json`](iam/aws/security-sonar-agentcore-readonly-policy.json)
 to a read-only IAM role in the client account. No write, mutate, or secret-read permissions are used.
 
-## Output schema v1
+### Output schema v1
 
 `schema_version: "1.0"`. Every finding carries a `control_id` from the
-**Security Sonar Agent Platform Controls** catalog (`agentcore_assessor/catalog.py`, v1.0):
+**Security Sonar Agent Platform Controls** catalog (`rmf_assessor/catalog.py`, v1.1):
 fifteen platform-neutral controls, `SSC-01` to `SSC-15`, one per question in the brief
 *Fifteen Questions to Ask Before AWS Bedrock AgentCore Goes to Production*. The top-level
 `controls` list rolls findings up per control:
@@ -76,13 +104,13 @@ Control IDs are stable and cited in published reports: add new IDs, never renumb
 `*:*`, and any service-wide `service:*` grant on `Resource: "*"` (what AWS-managed
 `*FullAccess` policies grant).
 
-## Reviewer results (`--review`)
+### Reviewer results (`--review`)
 
 Code-review and manual checks are answered by a person, then fed back in so the scorecard is
 regenerated from recorded evidence rather than edited by hand:
 
 ```bash
-uv run agentcore-assess --region us-east-2 --profile client-readonly \
+uv run rmf-assess aws --region us-east-2 --profile client-readonly \
   --review client-review.json --html-report client-agentcore-rmf.html
 ```
 
@@ -106,7 +134,7 @@ IAM checks that read policy documents (`user-id-delegation-restricted`,
 `execution-role-cannot-write-telemetry`) use a simplified evaluation that ignores `Resource`
 and `Condition`, so a match means "review this grant", not proof of access.
 
-## Six Assessed Domains
+### Six assessed domains
 
 1. `1_inventory_and_supply_chain` (`GOVERN 1.4/1.5/1.6/6.1`, `MAP 1.1`, `MANAGE 2.2`)
 2. `2_identity_and_credentials` (`GOVERN 2.1/3.2`, `MAP 4.2`, `MEASURE 2.7`, `MANAGE 1.3/3.1`)
@@ -115,15 +143,44 @@ and `Condition`, so a match means "review this grant", not proof of access.
 5. `5_safety_guardrails_and_evals` (`MEASURE 2.5/2.6/2.7/2.10`, `MANAGE 1.3`)
 6. `6_audit_and_killswitch` (`GOVERN 1.7`, `MEASURE 2.8`, `MANAGE 2.3/2.4/4.1`)
 
-## Golden-output tests
+### Golden-output tests
 
-`tests/golden/` holds the full JSON for both demos (timings stripped). After an intended
+`tests/aws/golden/` holds the full JSON for both demos (timings stripped). After an intended
 change to findings, controls, or schema, regenerate and review the diff:
 
 ```bash
-UPDATE_GOLDEN=1 uv run pytest tests/test_golden.py
+UPDATE_GOLDEN=1 uv run pytest tests/aws/test_golden.py
 ```
 
-## Exit Codes
+### Exit codes
 - `0` — `overall_compliant: true` (zero `fail` findings; `warn` findings may still be present)
 - `2` — one or more `fail` findings detected
+
+## Microsoft Foundry (`rmf-assess azure`)
+
+Reads Azure Resource Manager, Foundry Agent Service, API Management, Azure Functions, Cosmos
+DB, Key Vault, Container Registry and immutable (WORM) storage through the `az` CLI, for one
+resource group, and writes the same JSON schema as the AWS provider.
+
+```bash
+az login   # as an identity holding the read-only role
+uv run rmf-assess azure --resource-group <rg> --outputs deploy-outputs.json \
+  --out foundry-rmf.json
+```
+
+`--outputs` is a JSON file naming the resources to assess (the deployment outputs of the
+workload): `tenantId`, `foundryAccountName`, `foundryProjectEndpoint`, `modelDeploymentName`,
+`apimName`, `acrName`, `keyVaultName`, `cosmosAccountName`, `auditStorageAccountName`,
+`claimsFunctionAppName`, `benefitsFunctionAppName`, `appealsFunctionAppName`, and optionally
+`agentName`, `agentVersion` and `agentPrincipalId`. Some checks (the expected tool allowlist
+and permitted environment variable names) are set for the Security Sonar payer member services
+reference workload; resource discovery without an outputs file is planned.
+
+Every finding comes from state read in that run. A call that fails is listed under
+`collection_errors` and its findings are `not_assessed`, never an assumed pass or fail.
+Subscription and tenant IDs are replaced with documentation placeholders before the file is
+written. Assign [`iam/azure/security-sonar-foundry-readonly-role.json`](iam/azure/security-sonar-foundry-readonly-role.json)
+at the subscription (needed to list role assignments) or at the resource group plus
+`roleAssignments/read` at the subscription. The Azure provider always exits `0`; read
+`overall_compliant` and `controls` from the JSON.
+

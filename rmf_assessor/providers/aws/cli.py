@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from agentcore_assessor.assessor import AwsClients, BotoSessionAdapter, assess_account
-from agentcore_assessor.review import ReviewError, apply_review, load_review
+from rmf_assessor.providers.aws.assessor import AwsClients, BotoSessionAdapter, assess_account
+from rmf_assessor.review import ReviewError, apply_review, load_review
 
 
 class DemoAwsClients:

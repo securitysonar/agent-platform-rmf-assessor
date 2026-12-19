@@ -27,7 +27,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from agentcore_assessor.catalog import CONTROLS_BY_ID
+from rmf_assessor.catalog import CONTROLS_BY_ID
 
 REVIEW_STATUSES = ("pass", "warn", "fail")
 _RANK = {"pass": 0, "warn": 1, "fail": 2}

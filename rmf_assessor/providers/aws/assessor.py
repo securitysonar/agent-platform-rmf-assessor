@@ -15,8 +15,8 @@ import time
 import urllib.parse
 from typing import Any, Protocol
 
-from agentcore_assessor.catalog import CATALOG_NAME, CATALOG_VERSION, rollup_controls
-from agentcore_assessor.rmf import attach_rmf, make_finding, rollup_domains, summarize_rmf
+from rmf_assessor.catalog import CATALOG_NAME, CATALOG_VERSION, rollup_controls
+from rmf_assessor.rmf import attach_rmf, make_finding, rollup_domains, summarize_rmf
 
 SCHEMA_VERSION = "1.0"
 

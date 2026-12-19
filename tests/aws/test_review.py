@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from agentcore_assessor.assessor import _policy_service_wildcards, assess_account
-from agentcore_assessor.cli import DemoAwsClients, _FakeIam, main, render_html_report
-from agentcore_assessor.review import ReviewError, apply_review, load_review
+from rmf_assessor.providers.aws.assessor import _policy_service_wildcards, assess_account
+from rmf_assessor.providers.aws.cli import DemoAwsClients, _FakeIam, main, render_html_report
+from rmf_assessor.review import ReviewError, apply_review, load_review
 
 
 def _controls(res: dict[str, Any]) -> dict[str, dict[str, Any]]:

@@ -5,7 +5,7 @@ rmf-assessor core with AgentCore as the first provider). Any intended change to
 findings, control IDs, or schema shows up here as a diff to review.
 
 Regenerate after an intended change:
-    UPDATE_GOLDEN=1 uv run pytest tests/test_golden.py
+    UPDATE_GOLDEN=1 uv run pytest tests/aws/test_golden.py
 """
 
 from __future__ import annotations
@@ -17,8 +17,8 @@ from typing import Any
 
 import pytest
 
-from agentcore_assessor.assessor import assess_account
-from agentcore_assessor.cli import DemoAwsClients
+from rmf_assessor.providers.aws.assessor import assess_account
+from rmf_assessor.providers.aws.cli import DemoAwsClients
 
 GOLDEN_DIR = Path(__file__).parent / "golden"
 
